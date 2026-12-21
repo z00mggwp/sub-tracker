@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sub-tracker: what your subscriptions really cost a year</title>
+    <meta name="description" content="Track subscriptions without connecting a bank account. See the yearly cost, the next charge, and get calendar reminders before renewals." />
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; background: #1b2a6b; color: #fff; font: 17px/1.45 system-ui, sans-serif; }
+      main { max-width: 780px; margin: 0 auto; padding: 48px 18px; }
+      h1 { margin: 0; font-size: 18px; font-weight: 600; }
+      #big { margin: 0; font-size: clamp(44px, 11vw, 92px); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; color: #ffe066; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      #month { margin: 6px 0 30px; font-size: 20px; }
+      form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 20px; border-radius: 14px; background: #fff; color: #1b2a6b; align-items: end; }
+      label { font-size: 14px; font-weight: 600; }
+      input, select { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 11px; border: 1.5px solid #1b2a6b; border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+      button, .button { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 8px; background: none; color: inherit; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+      #submit { background: #1b2a6b; color: #fff; }
+      .button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+      #error { min-height: 26px; margin: 10px 0; color: #ffc9c9; font-weight: 600; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #44539b; }
+      li div:first-child { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+      li strong { display: block; font-size: 19px; }
+      li span { font-size: 14px; color: #c9d1f5; }
+      li .when { text-align: right; }
+      li .when b, li .when span { display: block; }
+      li.soon .when b { color: #ffe066; }
+      li button { height: 34px; padding: 0 11px; font-size: 14px; }
+      #tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0; }
+      footer { margin-top: 30px; font-size: 14px; color: #c9d1f5; }
+      footer a { color: #ffe066; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Your subscriptions cost</h1>
+      <p id="big">0</p>
+      <p id="month"></p>
+      <form id="form">
+        <label>Name<input name="name" maxlength="80" placeholder="Music, gym, cloud…" required /></label>
+        <label>Price<input name="price" inputmode="decimal" placeholder="9.99" required /></label>
+        <label>Currency<input name="currency" maxlength="8" placeholder="EUR" /></label>
+        <label>Charged<select name="cycle"></select></label>
+        <label>Any charge date<input name="first" type="date" required /></label>
+        <label>Remind me days before<input name="remind" type="number" min="0" max="60" value="3" /></label>
+        <button id="submit">Add</button><button id="cancel" type="button" hidden>Cancel</button>
+      </form>
+      <p id="error" role="alert"></p>
+      <ul id="list"></ul>
+      <div id="tools"><button id="ics" type="button">Add reminders to my calendar</button><button id="json" type="button">Save backup</button></div>
+      <label class="button">Open backup<input id="open" type="file" accept=".json,application/json" /></label>
+      <footer>No bank login and no account: the list is kept in this browser only, so save a backup now and then. <a href="https://github.com/z00mggwp/sub-tracker">Source code</a></footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
