@@ -30,9 +30,29 @@ test('totals stay separate per currency', () => {
   assert.deepEqual(t, { EUR: 180, TRY: 400 });
 });
 
+test('paused subscriptions drop out of totals until resumed', () => {
+  const music = { price: 10, cycle: 'month', currency: 'EUR', paused: false };
+  const gym = { price: 60, cycle: 'year', currency: 'EUR', paused: true };
+  const cloud = { price: 8, cycle: 'quarter', currency: 'USD', paused: true };
+  assert.deepEqual(totals([music, gym, cloud]), { EUR: 120 });
+  assert.deepEqual(totals([gym, cloud]), {});
+  cloud.paused = false;
+  assert.deepEqual(totals([music, gym, cloud]), { EUR: 120, USD: 32 });
+});
+
+test('old backups load as active and a JSON round trip preserves paused entries', () => {
+  const legacy = { name: 'Books', price: 4, currency: 'EUR', cycle: 'month', first: '2026-01-31', remind: 5 };
+  const active = clean(legacy);
+  assert.equal(active.paused, false);
+  const paused = { ...active, name: 'Games', paused: true };
+  const restored = JSON.parse(JSON.stringify([active, paused])).map(clean);
+  assert.deepEqual(restored, [active, paused]);
+  assert.deepEqual(totals(restored), { EUR: 48 });
+});
+
 test('entries are checked', () => {
   const ok = { name: ' Music ', price: '9,99', currency: 'EUR', cycle: 'month', first: '2026-01-31' };
-  assert.deepEqual(clean(ok), { name: 'Music', price: 9.99, currency: 'EUR', cycle: 'month', first: '2026-01-31', remind: 3 });
+  assert.deepEqual(clean(ok), { name: 'Music', price: 9.99, currency: 'EUR', cycle: 'month', first: '2026-01-31', remind: 3, paused: false });
   assert.throws(() => clean({ ...ok, name: ' ' }), /name/);
   assert.throws(() => clean({ ...ok, price: 'free' }), /price/);
   assert.throws(() => clean({ ...ok, cycle: 'toString' }), /how often/);

@@ -33,16 +33,23 @@ function render() {
   } catch {}
   const t = Object.entries(totals(subs)).sort((a, b) => b[1] - a[1]);
   $('big').textContent = t.length ? t.map(([c, n]) => money(n, c)).join(' + ') : '0';
-  $('month').textContent = t.length ? `a year, or ${t.map(([c, n]) => money(n / 12, c)).join(' + ')} a month` : 'a year. Add your first subscription below.';
+  $('month').textContent = t.length
+    ? `a year, or ${t.map(([c, n]) => money(n / 12, c)).join(' + ')} a month`
+    : subs.length ? 'a year. All subscriptions are paused.' : 'a year. Add your first subscription below.';
   const rows = subs.map((s, i) => ({ s, i, next: nextCharge(s.first, s.cycle, today) })).sort((a, b) => a.next.localeCompare(b.next));
   $('list').replaceChildren(
     ...rows.map(({ s, i, next }) => {
       const days = daysBetween(today, next);
+      const action = s.paused ? 'Resume' : 'Pause';
       const row = el(
         'li',
-        { className: days <= s.remind ? 'soon' : '' },
+        { className: !s.paused && days <= s.remind ? 'soon' : '' },
         el('div', {}, el('strong', { textContent: s.name }), el('span', { textContent: `${money(s.price, s.currency)} ${CYCLES[s.cycle]}${s.cycle === 'year' ? '' : `, ${money(yearly(s), s.currency)} a year`}` })),
-        el('div', { className: 'when' }, el('b', { textContent: when(days) }), el('span', { textContent: next })),
+        el('div', { className: 'when' }, el('b', { textContent: s.paused ? 'Paused' : when(days) }), el('span', { textContent: next })),
+        button(action, `${action} ${s.name}`, () => {
+          s.paused = !s.paused;
+          render();
+        }),
         button('Edit', `Edit ${s.name}`, () => edit(i)),
         button('Delete', `Delete ${s.name}`, () => {
           subs.splice(i, 1);
@@ -77,7 +84,8 @@ $('cancel').onclick = stop;
 $('form').onsubmit = (e) => {
   e.preventDefault();
   try {
-    const s = clean(Object.fromEntries(['name', 'price', 'currency', 'cycle', 'first', 'remind'].map((k) => [k, f[k].value])));
+    const fields = Object.fromEntries(['name', 'price', 'currency', 'cycle', 'first', 'remind'].map((k) => [k, f[k].value]));
+    const s = clean({ ...fields, paused: subs[editing]?.paused });
     if (editing >= 0) subs[editing] = s;
     else subs.push(s);
     stop();

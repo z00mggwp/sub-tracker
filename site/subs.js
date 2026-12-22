@@ -40,10 +40,13 @@ export function nextCharge(first, cycle, today) {
 
 export const yearly = (s) => s.price * PER_YEAR[s.cycle];
 
-/** Yearly totals per currency. Currencies are never mixed, because that needs an exchange rate. */
+/** Yearly totals for active subscriptions, kept separate per currency. */
 export function totals(subs) {
   const out = {};
-  for (const s of subs) out[s.currency] = (out[s.currency] || 0) + yearly(s);
+  for (const s of subs) {
+    if (s.paused) continue;
+    out[s.currency] = (out[s.currency] || 0) + yearly(s);
+  }
   return out;
 }
 
@@ -56,7 +59,11 @@ export function clean(s) {
   if (!Object.hasOwn(CYCLES, s.cycle)) throw new Error('Choose how often it is charged');
   parse(String(s.first));
   const remind = Number(s.remind ?? 3);
-  return { name, price, currency: String(s.currency ?? '').trim().slice(0, 8), cycle: s.cycle, first: s.first, remind: Number.isInteger(remind) && remind >= 0 && remind <= 60 ? remind : 3 };
+  return {
+    name, price, currency: String(s.currency ?? '').trim().slice(0, 8), cycle: s.cycle, first: s.first,
+    remind: Number.isInteger(remind) && remind >= 0 && remind <= 60 ? remind : 3,
+    paused: s.paused === true,
+  };
 }
 
 const icsText = (s) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
